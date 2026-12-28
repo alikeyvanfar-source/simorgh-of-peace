@@ -1,6 +1,12 @@
 'use strict';
 /* The painter's bench. Everything in this book is painted the way the old workshops did it: flat color, a thin line in
    the color's own deeper shade, shell gold with the pen drawn over it, and no cast shadows at all. */
+/* Whether the pictures may move. What the reader has chosen with the button at the top counts more than the setting of the device. */
+const Calm = (() => {
+  const q = matchMedia('(prefers-reduced-motion: reduce)'), heard = []; let own = null; try { const s = JSON.parse(localStorage.getItem('seven-labors-of-peace')); if (s && (s.calm === 0 || s.calm === 1)) own = s.calm; } catch { /* nothing kept */ }
+  const api = { get matches() { return own === null ? q.matches : !!own; }, get own() { return own; }, set(v) { own = v ? 1 : 0; tell(); }, listen(f) { heard.push(f); } }, tell = () => { document.documentElement.classList.toggle('calm', api.matches); heard.forEach((f) => f(api.matches)); };
+  if (q.addEventListener) q.addEventListener('change', () => { if (own === null) tell(); }); document.documentElement.classList.toggle('calm', api.matches); return api;
+})();
 const Pen = (() => {
   /* A picture that is kept stays in the computer's own memory. On the graphics card it would be gone as soon as the card starts anew
      (another screen, a new driver, too little memory), and the people in the book would lose their robes and crowns. */

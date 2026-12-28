@@ -1,0 +1,33 @@
+# Simorgh of Peace (سیمرغ صلح)
+
+> Simorgh of Peace is a story game about making peace, in English and Persian. It uses stories from Ferdowsi’s Shahnameh to teach seven ways of making peace, and it is based on the doctoral thesis of Dr. Mohammad Reza Keyvanfar.
+
+Simorgh of Peace is a story game about making peace, in English and Persian. A storyteller tells you stories from the Shahnameh and guides you through the game. The Shahnameh is a Persian epic that is about a thousand years old.
+
+The game takes place in an imaginary land. A war between the people on the two sides of a river has just ended, and the bridge between them has burned down. Both sides ask you to build a new one. It will have seven arches, and each arch stands for one way of making peace. For each arch you hear a story from the Shahnameh and find out what it teaches. Then you practice that way of making peace yourself at the river. At the end you can use the same seven ways to think through a real conflict. The game is based on the doctoral thesis of Dr. Mohammad Reza Keyvanfar about peacebuilding in the Shahnameh.
+
+The game is free, but it isn’t finished yet. On the front page you can watch a preview and register, and we will write to you when the game is ready.
+
+The seven ways of making peace:
+
+1. Remove what feeds the war (story: “The blacksmith who would not sign”)
+2. Decide together (story: “The brother who came without an army”)
+3. Talk first, and send the right person (story: “The old man who went to both sides”)
+4. Meet as equals (story: “The seat on the left”)
+5. Look for the third way (story: “The oath and the friend”)
+6. Make every promise clear, then keep your word (story: “A promise under pressure”)
+7. Force comes last, and the ending must be just (story: “The day of justice”)
+
+The lessons come from this thesis: Mohammad Reza Keyvanfar, “Peace Building Panorama of Ancient Iranians within Stories of Ferdowsi’s Shahnameh” (آفاق صلح دوستی ایرانیان باستان در داستان‌های شاهنامه فردوسی (داستان‌های شاخص قهرمانی)), doctoral thesis in Persian language and literature. The game was made in memory of him. The arrangement into seven ways, the river story and all exercises were added by SimoPeace. The game was developed by Dr. Ali Keyvanfar and Dr. Arezou Shafaghat.
+
+## Pages
+
+- [About the game](https://simopeace.org/about/): the seven ways, an introduction to the Shahnameh, the thesis with its abstract, sources, accessibility, privacy, contact
+- [دربارهٔ بازی](https://simopeace.org/about/fa/): the same page in Persian
+- [Front page](https://simopeace.org/): preview, registration, entry for people who have a code
+
+## Related
+
+- [SimoPeace](https://github.com/alikeyvanfar-source/simopeace): a free peacemaking guide for the AI assistants Claude and ChatGPT, made from the same thesis
+
+Contact: contact@simopeace.org

@@ -1,0 +1,27 @@
+/* The pages that describe the game. They need no program, so that everybody, every search engine and every assistant can read them. */
+:root { --ink: #241a1c; --ink2: #5c4638; --sheet: #eee4ca; --raise: #f9f3e2; --line: #c0a878; --lapis: #22357f; --sun: #d7ab4c; --turq: #17635b; --face: "Lalezar", "Markazi Text", Georgia, serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { min-height: 100vh; color: var(--ink); background: var(--sheet) url(../art/paper.webp) 0 0 / 420px; font: 400 21px/1.5 "Markazi Text", Georgia, serif; }
+.skip { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 9; padding: 10px 16px; background: #fff; } .skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+header { background: #1b2a66; box-shadow: 0 2px 0 var(--sun), 0 3px 0 #1b2a66, 0 4px 0 var(--sun); }
+header nav { max-width: 1060px; margin: auto; padding: 6px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+header a { display: inline-flex; align-items: center; min-height: 44px; color: #f7efdf; text-decoration: none; } header a:hover { text-decoration: underline; }
+header .name { margin-inline-end: auto; font: 400 23px/1.1 var(--face); }
+.frieze { height: 40px; background: url(../art/parapet.webp) center bottom / 24px 40px repeat-x; }
+main { max-width: 1060px; margin: auto; padding: 26px 20px 60px; }
+h1 { color: var(--lapis); font: 400 clamp(34px, 5vw, 50px)/1.12 var(--face); text-wrap: balance; }
+h2 { margin: 46px 0 10px; color: var(--ink); font: 400 clamp(26px, 3.4vw, 32px)/1.15 var(--face); text-wrap: balance; }
+h3 { margin: 24px 0 4px; font: 400 23px/1.2 var(--face); } h4 { margin: 14px 0 2px; font-size: 21px; font-weight: 600; }
+p, ul, ol, dl { max-width: 44rem; } p + p { margin-top: 12px; }
+a { color: var(--turq); text-underline-offset: 3px; } a:focus-visible { outline: 3px solid var(--lapis); outline-offset: 3px; } header a:focus-visible, .go:focus-visible { outline-color: var(--sun); }
+.top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; align-items: center; } .top p { margin-top: 14px; }
+.top img { display: block; width: 100%; height: auto; border: 1px solid #8a6420; box-shadow: 0 0 0 4px var(--raise), 0 0 0 5px var(--sun); }
+.go { display: inline-block; margin-top: 18px; padding: 10px 24px; color: #fff; background: var(--lapis); border-radius: 4px; font-weight: 600; text-decoration: none; } .go:hover { background: #17266a; }
+.index { margin-top: 34px; padding: 14px 20px; max-width: none; background: var(--raise); border: 1px solid var(--line); } .index h2 { margin: 0 0 6px; font-size: 23px; } .index ul { max-width: none; list-style: none; columns: 3 240px; column-gap: 30px; } .index a { display: inline-block; padding: 3px 0; }
+.ways { max-width: none; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 14px; } .ways li { padding: 14px 18px 16px; background: var(--raise); border: 1px solid var(--line); } .ways h3 { margin: 0 0 2px; color: var(--lapis); } .ways .st { font-weight: 600; }
+.people { max-width: 44rem; margin-top: 10px; } .people div { padding: 5px 0; border-top: 1px solid var(--line); } .people dt { display: inline; font-weight: 600; } .people dt::after { content: ": "; } .people dd { display: inline; }
+.thesis { padding: 18px 24px 22px; max-width: 52rem; background: var(--raise); border: 1px solid var(--line); } .thesis h3 { margin-top: 2px; } .thesis dl { margin: 10px 0; } .thesis dt { display: inline; color: var(--ink2); } .thesis dt::after { content: ": "; } .thesis dd { display: inline; } .thesis p { max-width: none; } .thesis .note { margin-top: 12px; color: var(--ink2); font-size: 19px; }
+footer { margin-top: 50px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink2); }
+@media (max-width: 760px) { .top { grid-template-columns: 1fr; gap: 20px; } body { font-size: 20px; } .thesis { padding: 14px 16px 18px; } }
+@media (forced-colors: active) { .go { border: 2px solid; } }

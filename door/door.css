@@ -1,0 +1,137 @@
+/* The gate before the game. Its measure is --u, one unit of the painting: the gate is 540 units wide and 796 high, its middle is at 500. */
+#door { position: fixed; inset: 0; z-index: 90; margin: 0; overflow: hidden auto; color: var(--ink); --u: 1px; --rest: #caa886; }
+#door .d-page { position: relative; min-height: 100%; overflow: hidden; display: grid; background: linear-gradient(#4b2f5f, #6c4263 50%, var(--rest) 50%); transition: background .3s; }
+#door .d-gate { position: relative; z-index: 1; height: calc(var(--u) * 926); }
+#door .d-gate > * { position: absolute; }
+/* the painting: the wall in the middle, the same wall mirrored on both sides for very wide windows */
+#door .wall { top: calc(var(--u) * -270); left: calc(50% - var(--u) * 900); width: calc(var(--u) * 1800); height: calc(var(--u) * 1500); background: url(wall.webp) 0 0 / 100% 100%; pointer-events: none; }
+#door .wall::before, #door .wall::after { content: ""; position: absolute; top: 0; width: 100%; height: 100%; right: calc(100% - 1px); background: inherit; transform: scaleX(-1); }
+#door .wall::after { right: auto; left: calc(100% - 1px); }
+#door .d-light { top: calc(var(--u) * 90); left: calc(50% - var(--u) * 272); width: calc(var(--u) * 544); height: calc(var(--u) * 812); display: grid; place-content: center; justify-items: center; gap: 4px; padding: 0 14%; text-align: center; font-size: 22px; background: radial-gradient(circle at 50% 58%, #fffbea 0, #ffeeb9 36%, #f6c963 78%, #e0a03e 100%); transition: opacity .55s; }
+#door .d-light p { opacity: 0; transition: opacity .4s; }
+#door.slow .d-light p { opacity: 1; }
+#door .leaves { top: calc(var(--u) * 98); left: calc(50% - var(--u) * 270); width: calc(var(--u) * 540); height: calc(var(--u) * 798); perspective: calc(var(--u) * 1500); }
+#door .leaf { position: absolute; top: 0; left: 0; width: 50%; height: 100%; background: url(wings.webp) 0 0 / 200% 100%; transform-origin: 0 50%; will-change: transform; }
+#door .leaf + .leaf { left: 50%; background-position: 100% 0; transform-origin: 100% 50%; }
+#door .leaf svg { position: absolute; top: calc(var(--u) * 283 - 12px); right: 3px; width: 30px; height: 40px; }
+#door .leaf + .leaf svg { right: auto; left: 3px; transform: scaleX(-1); }
+#door .torch { top: calc(var(--u) * 344); left: calc(50% - var(--u) * 471); width: calc(var(--u) * 150); height: calc(var(--u) * 190); background: url(flame.webp) 0 0 / 800% 100%; animation: flame .88s steps(8, jump-none) infinite alternate; }
+#door .torch + .torch { left: calc(50% + var(--u) * 321); animation-delay: -.4s; }
+@keyframes flame { to { background-position: 100% 0; } }
+
+/* the lock that holds the two leaves together: its bow goes through a ring on each leaf */
+#door .d-lock { z-index: 2; top: calc(var(--u) * 381 - 8px); left: 50%; width: var(--plate); margin-left: calc(var(--plate) / -2); --plate: clamp(188px, calc(var(--u) * 440), 262px); }
+#door .bow { display: block; width: 104px; height: 60px; margin: 0 auto -8px; overflow: visible; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 84% 100%; }
+#door .plate { position: relative; display: grid; gap: 8px; padding: 12px 16px 34px; }
+#door .plate::before, #door .plate::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #3c2512; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 24px), 50% 100%, 0 calc(100% - 24px), 0 7px); }
+#door .plate::after { inset: 2.5px 2.5px 3px; background: linear-gradient(#3c2512, #3c2512) 0 7px / 100% 1px no-repeat, linear-gradient(100deg, #e6c368, #d2a441 46%, #e2bd5f 72%, #c99a37); }
+#door .plate label { display: flex; justify-content: center; gap: 12px; padding-top: 3px; font: 400 21px/1.2 var(--face); }
+#door .plate input { width: 100%; height: 50px; padding: 0 6px; border: 2px solid #3c2512; border-radius: 4px; background: #fdf8ea; color: var(--lapis); font: 600 32px/1 "Markazi Text", serif; text-align: center; letter-spacing: .28em; text-indent: .28em; }
+#door .plate input:focus-visible { outline: 3px solid var(--lapis); outline-offset: 2px; }
+#door .plate button { min-height: 46px; padding: 5px 10px; border: 0; border-radius: 4px; background: var(--lapis); color: #fff; font: 600 19px/1.15 "Markazi Text", serif; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 14px; }
+#door .plate button:hover { background: #17266a; }
+#door .plate button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+#door .d-no { position: absolute; bottom: calc(100% - 91px); left: 50%; width: max-content; max-width: min(300px, 86vw); transform: translateX(-50%); display: grid; gap: 1px; padding: 7px 14px 8px; background: var(--raise); border: 1px solid var(--verm); box-shadow: 0 0 0 3px var(--raise); color: #8e2110; font-size: 18px; line-height: 1.25; text-align: center; }
+#door .d-no span { text-wrap: balance; }
+#door .d-no:empty { display: none; }
+
+/* two notices, one in each language */
+html.gated body > :not(#door, #join, noscript) { visibility: hidden; }
+html.known #door { display: none; }
+#door[hidden] { display: none; }
+#door .d-paper { position: relative; z-index: 2; }
+#door .d-paper, #door .d-note, #door .d-more { text-align: center; transition: opacity .35s; }
+#door h1 { color: var(--lapis); font: 400 30px/1.2 var(--face); }
+#door .d-page p { text-wrap: balance; }
+#door .d-what, #door .d-none { color: var(--ink2); font-size: 19px; line-height: 1.25; }
+#door .d-ask { font-weight: 600; font-size: 20px; line-height: 1.25; }
+#door .d-link { font-size: 18px; line-height: 1.25; }
+#door .d-link a { display: inline-block; padding: 3px 4px; color: var(--turq); }
+#door .d-acts { display: grid; gap: 8px; }
+#door .d-b, #join .d-b { min-height: 44px; padding: 6px 16px; border: 2px solid var(--lapis); border-radius: 4px; background: var(--lapis); color: #fff; font: 600 20px/1.15 "Markazi Text", serif; cursor: pointer; }
+#door .d-b:hover, #join .d-b:hover { background: #17266a; }
+#door .d-b.d-l { background: transparent; color: var(--lapis); }
+#door .d-b.d-l:hover { background: #fff; }
+#door .d-b:focus-visible, #door a:focus-visible, #door .d-tongue button:focus-visible, #join :focus-visible { outline: 3px solid var(--lapis); outline-offset: 2px; }
+#door [lang=fa], #join[lang=fa] { direction: rtl; }
+#door .d-tongue { display: none; }
+#door .d-nojs { position: relative; z-index: 4; display: grid; gap: 4px; padding: 10px 20px; background: #fff; text-align: center; font-size: 19px; }
+
+/* computer, tablet and phone lying on its side: a notice hangs on the wall on each side of the gate */
+@media (min-width: 600px) and (min-aspect-ratio: 5/4) {
+  #door { --side: clamp(212px, 25.5vw, 360px); --u: min(100vh / 926, (100vw - var(--side) * 2) / 850); --u: min(100svh / 926, (100vw - var(--side) * 2) / 850); }
+  #door .d-page { grid-template-columns: 1fr calc(var(--u) * 850) 1fr; align-content: center; align-items: start; }
+  #door .d-page > * { grid-row: 1; }
+  #door .d-gate { grid-column: 2; }
+  #door .d-side { min-height: calc(var(--u) * 926); padding-top: calc(var(--u) * 296 + 22px); padding-bottom: 14px; display: grid; align-items: start; justify-items: center; }
+  #door .d-paper { width: min(300px, calc(100% - 20px)); padding: 17px 17px 13px; display: grid; gap: 9px; background: var(--raise); border: 1px solid #8a6420; box-shadow: inset 0 0 0 4px var(--raise), inset 0 0 0 5px var(--line); }
+  #door .d-more { display: grid; gap: 9px; }
+  #door .d-paper .cord { position: absolute; bottom: 100%; left: 50%; width: 132px; height: 34px; margin-left: -66px; overflow: visible; }
+}
+@media (min-width: 600px) and (min-aspect-ratio: 5/4) and (max-height: 560px) { /* low windows: the page may be longer than the window */
+  #door { --u: min(560px / 926, (100vw - var(--side) * 2) / 850); }
+}
+/* phone held upright, and narrow windows: the name above the gate, everything else below it, in one language */
+@media (max-width: 599.98px), (max-aspect-ratio: 5/4) {
+  #door { --u: clamp(100vw / 930, (100vh - 330px) / 926, 100vw / 716); --u: clamp(100vw / 930, (100svh - 330px) / 926, 100vw / 716); }
+  #door .d-page { grid-template-rows: auto auto auto 1fr; justify-items: center; background: linear-gradient(#4b2f5f, #6c4263 220px, var(--rest) 420px); }
+  #door .d-side, #door .d-paper { display: contents; } #door .d-paper .cord { display: none; }
+  #door[data-l=en] .d-side[lang=fa], #door[data-l=fa] .d-side[lang=en] { display: none; }
+  #door .d-tongue { grid-row: 1; z-index: 3; display: flex; margin: 8px 0 6px; border: 2px solid var(--lapis); background: var(--raise); box-shadow: 0 0 0 1px var(--sun); }
+  #door .d-tongue button { min-width: 96px; min-height: 44px; border: 0; background: none; color: var(--lapis); font: 600 19px/1 "Markazi Text", serif; cursor: pointer; }
+  #door .d-tongue button[aria-pressed=true] { background: var(--lapis); color: #fff; }
+  #door .d-note { grid-row: 2; z-index: 2; width: min(100% - 20px, 470px); padding: 7px 14px 8px; background: var(--raise); box-shadow: inset 0 0 0 3px var(--raise), inset 0 0 0 4px var(--line); }
+  #door .d-note h1 { font-size: 27px; } #door .d-note .d-what { font-size: 18.5px; line-height: 1.2; }
+  #door .d-gate { width: 100%; grid-row: 3; align-self: start; }
+  #door .d-more { grid-row: 4; z-index: 2; align-self: start; width: min(100% - 20px, 470px); margin: 12px 0 14px; padding: 13px 16px 10px; display: grid; gap: 9px; background: var(--raise); box-shadow: inset 0 0 0 3px var(--raise), inset 0 0 0 4px var(--line); }
+}
+@media (max-width: 599.98px) {
+  #door .wall { left: calc(50% - var(--u) * 468); width: calc(var(--u) * 936); background-image: url(wall-narrow.webp); } #door .wall::before, #door .wall::after { display: none; }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 5/4) { #door .d-note, #door .d-more { width: min(100% - 20px, 640px); } #door .d-acts { grid-template-columns: 1fr 1fr; } }
+
+/* the sheet for registering */
+#join { width: min(560px, calc(100vw - 20px)); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); margin: auto; padding: 0; overflow: hidden; border: 1px solid #8a6420; background: var(--raise); color: var(--ink); box-shadow: inset 0 0 0 4px var(--raise), inset 0 0 0 5px var(--line), 0 18px 60px rgba(20, 10, 20, .5); font-size: 20px; line-height: 1.35; text-align: start; }
+#join[open] { display: flex; flex-direction: column; }
+#join::backdrop { background: rgba(36, 20, 44, .62); }
+#join .j-cap { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px 4px; }
+#join h2 { color: var(--lapis); font: 400 28px/1.2 var(--face); outline: none; }
+#join .j-x { flex: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; } #join .j-x svg { width: 26px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+#join .j-in { min-height: 0; overflow: auto; padding: 4px 22px 20px; } #join .j-in > p + p, #join .j-in > p + form { margin-top: 10px; }
+#join form { display: grid; }
+#join label { font-weight: 600; }
+#join form > label { margin-top: 10px; }
+#join input:not([type=checkbox]) { width: 100%; height: 48px; padding: 0 12px; border: 2px solid #5c4638; border-radius: 4px; background: #fff; color: var(--ink); font: 400 21px/1 "Markazi Text", serif; }
+#join input[aria-invalid=true] { border-color: var(--verm); }
+#join .j-bad, #join .j-fail { color: #8f2110; font-weight: 600; } #join .j-bad:empty, #join .j-state:empty { display: none; }
+#join .j-box { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; } #join .j-box input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--lapis); } #join .j-box label { cursor: pointer; }
+#join .j-some { padding-inline-start: 34px; color: var(--ink2); }
+#join .j-pot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#join form .d-b { justify-self: start; min-width: 150px; margin-top: 14px; } #join .d-b[aria-disabled] { opacity: .6; }
+#join .j-state { margin-top: 8px; }
+#join .j-small { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 18px; line-height: 1.32; }
+#join a { color: var(--turq); } #join .j-was { padding: 8px 12px; background: var(--mint); } #join .j-again { min-height: 28px; padding: 0 4px; border: 0; background: none; color: var(--turq); font: inherit; text-decoration: underline; cursor: pointer; }
+#join .j-got { font-weight: 600; overflow-wrap: anywhere; }
+
+/* wrong: a short shake. right: the lock springs open and falls, the leaves swing back, the light fades, and one walks through */
+#door.wrong .plate { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+#door.right { overflow: hidden; }
+#door.right .bow { transform: translateY(-13px) rotate(24deg); }
+#door.right .d-lock { pointer-events: none; opacity: 0; transform: translateY(46px); transition: opacity .3s .34s, transform .42s .26s ease-in; }
+#door.right .d-paper, #door.right .d-note, #door.right .d-more, #door.right .d-tongue { opacity: 0; }
+#door.lost .leaves, #door.lost .d-lock { display: none; }
+#door.lost .d-light p { opacity: 1; font-weight: 600; }
+#door.right .leaf { transform: rotateY(82deg); transition: transform 1.25s .5s cubic-bezier(.6, .02, .3, 1); }
+#door.right .leaf + .leaf { transform: rotateY(-82deg); }
+#door.through { pointer-events: none; }
+#door.through .d-page { background: none; }
+#door.through .d-light { opacity: 0; }
+#door.through .d-gate { transform: scale(2.7); transform-origin: 50% 66%; opacity: 0; transition: transform 1.15s cubic-bezier(.5, 0, .75, .4), opacity .4s .7s; }
+@media (prefers-reduced-motion: reduce) {
+  #door *, #door *::before, #door *::after { animation: none !important; transition: none !important; }
+  #door.right .bow, #door.right .d-lock { transform: none; }
+  #door.through { opacity: 0; transition: opacity .4s; } #door.through .d-gate { transform: none; opacity: 1; }
+}
+#door .d-light .d-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; }
+@media (forced-colors: active) { #door .plate button, #door .d-b { border: 2px solid; } }

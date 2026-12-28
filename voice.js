@@ -4,7 +4,7 @@
 const Voice = (() => {
   const hash = (t) => { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < t.length; i++) { const k = t.charCodeAt(i); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = Math.imul(b ^ k, 0x5bd1e995) >>> 0; b ^= b >>> 13; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const key = (U) => hash(U.lang + '|' + U.parts.join('|')), secs = (s, lang) => Math.max(1.8, s.length / (lang === 'fa' ? 13 : 14.5) + .7);
-  let on = true, now = null, au = null, woke = false, playing = '', timer = 0, poll = 0, sounding = false, behind = false; const bad = new Set(), heard = [];
+  let on = true, now = null, au = window.SOUND || null, woke = false, playing = '', timer = 0, poll = 0, sounding = false, behind = false; const bad = new Set(), heard = [];
 
   /* The recordings of one story or one exercise lie together in one sound file. It is read from the front, and a clip can play as soon as its own part is here. */
   let list = null, places = {}; const files = new Map(), lost = new Set(), links = new Map();
@@ -25,6 +25,15 @@ const Voice = (() => {
       const here = () => { const d = P.data.subarray(a, b); if (d[0] !== 0x49 && d[0] !== 0xff) return never(); const url = URL.createObjectURL(new Blob([d], { type: 'audio/mpeg' })); links.set(h.id, url); if (links.size > 12) { const [i, u] = links.entries().next().value; links.delete(i); URL.revokeObjectURL(u); } yes(url); };
       if (P.have >= b) here(); else P.wait.push({ to: b, here, never });
     });
+  }
+  /* The mouth of whoever speaks. The movements for all recordings of one language lie in one small file, which is fetched after the first sound.
+     Every sign says: this shape (0-9, see mouth in folk.js) for so many steps of 20 ms (1-9). A space: here somebody begins or ends to be quoted. */
+  const SIGNS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_{|}~', lips = {}; let row = null, seen = [0, 0];
+  function moves(l) { const f = (window.LIPS || {})[l]; if (!f || lips[l]) return; lips[l] = {}; fetch(`voice/${f}.json`).then((r) => r.ok ? r.json() : Promise.reject(new Error(r.status))).then((j) => { lips[l] = j; }).catch(() => { setTimeout(() => { delete lips[l]; }, 9000); }); }
+  function mouth() { // {m: the shape, q: 1 while somebody is quoted, 0 while the teller speaks for himself, undefined if nobody knows}; null while nothing is heard
+    if (!sounding || !au) return null; const l = document.documentElement.lang, w = performance.now(); if (au.currentTime !== seen[0]) seen = [au.currentTime, w]; const t = seen[0] + Math.min(.25, (w - seen[1]) / 1000); moves(l);
+    if (!row || row.id !== playing) { const s = (lips[l] || {})[playing]; if (!s) return { m: Math.sin(t * 13 + Math.sin(t * 5) * 2) > .1 ? 5 : 1 }; row = { id: playing, t: [], m: [], q: [], i: 0 }; let at = 0, q = 0; for (const c of s) { if (c === ' ') { q = 1 - q; continue; } const n = SIGNS.indexOf(c); row.t.push(at); row.m.push(Math.floor(n / 9)); row.q.push(q); at += (n % 9 + 1) * .02; } }
+    while (row.i + 1 < row.t.length && row.t[row.i + 1] <= t) row.i++; while (row.i && row.t[row.i] > t) row.i--; return { m: row.m[row.i], q: row.q[row.i] };
   }
   const kind = (U) => !on ? 'off' : has(U) ? 'clip' : 'quiet';
   function silence() { const n = 800, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); }; s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
@@ -56,9 +65,9 @@ const Voice = (() => {
     pause() { if (now && !now.paused) { now.paused = true; const me = now; hush(); now = me; } }, resume() { if (now && now.paused) { now.paused = false; unit(now); } },
     get busy() { return !!now; }, get paused() { return !!now && now.paused; }, get sounding() { return sounding; }, get on() { return on; }, set on(v) { on = !!v; },
     /* inside a tap or a click: some phones only let sound play later if something has played now */
-    wake() { if (!woke) { woke = true; au = au || new Audio(); au.src = silence(); const p = au.play(); if (p) p.catch(() => {}); } },
+    wake() { if (!woke) { woke = true; if (sounding) return; au = au || new Audio(); au.src = silence(); const p = au.play(); if (p) p.catch(() => {}); } },
     /* fetch a sound file before it is asked for; tell(true) as soon as its first words are here, tell(false) if it cannot be had */
     early(f, tell) { where(''); if (!list || !list[f]) return; const P = file(f), to = Math.min(...Object.values(list[f].clips).map((c) => c[1])); if (P.have >= to) tell(true); else P.wait.push({ to, here: () => tell(true), never: () => tell(false) }); },
-    listen(f) { heard.push(f); }, real(U) { return on && !!has(U); }, unread: (lang) => ((window.UNREAD || {})[lang] || 0) > 40, able: (lang) => Object.keys(window.VOICE || {}).filter((f) => f.startsWith(lang + '/')).length > 9, get playing() { return sounding ? playing : ''; }
+    listen(f) { heard.push(f); }, get mouth() { return mouth(); }, real(U) { return on && !!has(U); }, unread: (lang) => ((window.UNREAD || {})[lang] || 0) > 40, able: (lang) => Object.keys(window.VOICE || {}).filter((f) => f.startsWith(lang + '/')).length > 9, get playing() { return sounding ? playing : ''; }
   };
 })();
