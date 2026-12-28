@@ -19,7 +19,7 @@ const Host = (() => {
     return far <= dx || dx <= 0 || hy + (p[1] - hy) * dx / far < R.text[1] - 4 ? p : null;
   }
   function draw(d) {
-    const talk = O.talk(), p = clear(R.reach && O.to()); if (talk && T - beat > 2.7) { beat = T; pose = (pose + 1) % Tale.poses.length; } const mark = [talk && pose, p && p.map(Math.round), R.key].join(); if (O.still && mark === drawn) return; drawn = mark;
+    const talk = O.talk(), p = clear(R.reach && O.to()); if (talk && !O.still && T - beat > 2.7) { beat = T; pose = (pose + 1) % Tale.poses.length; } const mark = [talk && pose, p && p.map(Math.round), R.key].join(); if (O.still && mark === drawn) return; drawn = mark;
     me = me || Tale.Teller(); g.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); g.clearRect(0, 0, R.W, R.H); me.draw(g, { x: R.x, y: R.y, k: R.k, side: R.side, d: O.still ? 9 : d, t: O.still ? 0 : T, talk: talk && !O.still, near: talk ? Tale.poses[pose].near : REST, to: p ? [p[0] - R.left, p[1] - R.top] : null });
   }
   function tick(ts) { raf = requestAnimationFrame(tick); if (ts - last < 32) return; const d = Math.min(.07, last ? (ts - last) / 1000 : .03); last = ts; T += d; place(); if (R) draw(d); }

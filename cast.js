@@ -96,7 +96,7 @@ const Cast = (() => {
   all.mason2 = { robe: '#c98a5a', inner: '#f3ede0', plain: 1, short: 1, trousers: '#c99472', sash: '#4a5f8a', hat: 'curls', hair: '#2e2018', beard: 'short', bare: 1, dark: 1, trim: '#f0dca8', boots: '#6a4028' };
   all.bearer1 = as('mason1', { robe: '#b9c3a8', sash: '#7a2a1e', hair: '#3a2a20', trim: '#7a2a1e' }); all.bearer2 = as('mason2', { robe: '#d9b98c', sash: '#7a2a1e', beard: 0 }); // the emperor's porters
   all.faranakyoung = as('faranak', { queen: 0, robe: c('bud', '#5fa678', W, G), coat: c('vine', '#2f7a55', G, W), veil: '#dfeedd' }); all.fereydunchild = as('boy', { robe: c('cloud', '#1f8a86', G), sash: YEL, hat: 'band', hatc: LAPIS }); // long ago: Faranak and her little son
-  all.zahhakbound = as('zahhak', { coat: 0, robe: '#d9cdb2', inner: '#c3b494', plain: 1, trim: '#a8977a', sash: '#8a7a62', hat: 'curls', dimgold: 0 }); // the king without crown and coat, in a plain shirt
+  all.zahhakbound = as('zahhak', { snakes: 2, coat: 0, robe: '#d9cdb2', inner: '#c3b494', plain: 1, trim: '#a8977a', sash: '#8a7a62', hat: 'curls', dimgold: 0 }); // the king without crown and coat, in a plain shirt
   all.faranaknight = as('faranak', { queen: 0, coat: 0, cloak: c('felt', '#39406a', '#232848', '#666f9e'), cloakedge: '#8a90b8', veil: '#474e7c' }); // she goes out in secret: a dark cloak, no crown
   all.shapurback = as('shapur', { turned: 1 }); all.kavehtread = as('kaveh', { tread: 1 }); // the king looks back at the man who rides behind him; the smith sets his boot on the paper
   all.kavehflag = as('kaveh', { apron: 0 }); all.irajbare = as('iraj', { hat: 'band', hatc: '#3a8f72' }); all.siavashbare = as('siavash', { hat: 'band', hatc: '#8fb0d8' });

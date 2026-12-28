@@ -71,15 +71,16 @@ const SPOKEN = (() => { // everything that can be said outside the stories, the 
 
 /* ---------- the talking ---------- */
 const Tell = (() => {
-  let O = null, list = [], units = [], now = null, idle = 0, asked = new Set(), held = false, blocked = false, moved = 0;
+  let O = null, list = [], units = [], now = null, idle = 0, asked = new Set(), held = false, blocked = false, moved = 0, own = false; // own: the reader has scrolled away to read alone
   const L = () => O.lang(), tell = () => O.on(), root = () => O.root();
   const key = (c) => Voice.key(unitOf(c, L()));
   const quoted = (P, k) => { let n = 0; for (let i = 0; i < k; i++) for (const c of P[i]) n += c === '“' || c === '«' ? 1 : c === '”' || c === '»' ? -1 : 0; return n > 0 || /^[“«]/.test(P[k]); }; // the words of somebody in the picture, or the teller's own
   function clear() { document.querySelectorAll('.told').forEach((e) => e.classList.remove('told')); O.who(null); if (O.see) O.see(null); }
   function find(c) { const k = key(c); return [...root().querySelectorAll(`[data-v="${k}"]`)].find((e) => e.offsetParent !== null) || null; }
-  function seen(e) { // keep what is read in sight, unless the reader is scrolling
-    const sc = e.closest('.scroll'); if (!sc || performance.now() - moved < 4000) return; const a = e.getBoundingClientRect(), b = sc.getBoundingClientRect(), top = b.top + 12, low = b.bottom - 18; if (a.top >= top && a.bottom <= low) return;
-    sc.scrollBy({ top: a.top < top || a.height > low - top ? a.top - top : a.bottom - low, behavior: O.still ? 'auto' : 'smooth' });
+  function seen(e) { // keep what is read in sight, unless the reader has scrolled away or looks at the meaning of a word
+    const sc = e.closest('.scroll'); if (!sc || Words.open) return; const a = e.getBoundingClientRect(), b = sc.getBoundingClientRect(), top = b.top + 12 + (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0), low = b.bottom - 18; if (a.top >= top && a.bottom <= low) { if (performance.now() - moved > 1000) own = false; return; } if (own) return;
+    const d = a.top < top || a.height > low - top ? a.top - top : a.bottom - low, on = document.activeElement, f = sc.contains(on) && on.tabIndex === 0 && on.matches(':focus-visible') && on.getBoundingClientRect(), part = (y) => Math.min(f.bottom - y, b.bottom) - Math.max(f.top - y, top - 12); if (f && part(0) > 0 && part(d) < part(0)) return; // what the keyboard has reached stays in view
+    sc.scrollBy({ top: d, behavior: O.still ? 'auto' : 'smooth' });
   }
   function mark() { // light up what is being said; called again whenever the page is drawn anew
     clear(); if (!now) return; const c = list[now[0]]; if (!c) return; if (c.see && O.see) O.see(c.see); const e = find(c); if (e) { const u = e.querySelectorAll('.u')[now[1]] || e, o = u.closest('.opt, .tri label, .bay'); u.classList.add('told'); if (o) o.classList.add('told'); seen(o || u); }
@@ -89,7 +90,7 @@ const Tell = (() => {
   function stop() { clearTimeout(idle); if (now || held) Voice.stop(); now = null; held = false; list = []; units = []; if (O) { clear(); show(''); O.changed(); } }
   /* say(cues, {key, ask}): ask means that the player has something to choose, so he may be reminded once */
   function say(cues, o = {}) {
-    stop(); if (!cues || !cues.length) return; last = [cues, o]; if (!tell()) return; list = cues.filter((c) => c && (c.v || c.w || c.ps || c.p && c.p[L()])); units = list.map((c) => unitOf(c, L()));
+    stop(); own = false; if (!cues || !cues.length) return; last = [cues, o]; if (!tell()) return; list = cues.filter((c) => c && (c.v || c.w || c.ps || c.p && c.p[L()])); units = list.map((c) => unitOf(c, L()));
     const mute = (i) => !Voice.real(units[i]); if (units.every((_, i) => mute(i))) { const i = list.findIndex((c) => !find(c)); if (i >= 0) { show(units[i].parts.join(' ')); idle = setTimeout(() => show(''), Voice.secs(units[i].parts.join(' '), units[i].lang) * 1000 + 1500); } return; } // no recording can be had just now: the page speaks for itself
     const keep = list.map((_, i) => i).filter((i) => !mute(i)); list = keep.map((i) => list[i]); units = keep.map((i) => units[i]); run(0, 0, o);
   }
@@ -102,9 +103,12 @@ const Tell = (() => {
   }
   function remind(k) { if (asked.has(k)) return; idle = setTimeout(() => { if (now || document.hidden || performance.now() - moved < 6000 || document.querySelector('dialog[open]')) return; asked.add(k); const c = { p: GUIDE.wait[asked.size % 2], bub: 1 }, keep = last; say([c], {}); last = keep; }, 17000); }
   return {
-    init(o) { O = o; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true }); },
-    say, stop, mark, again() { blocked = false; if (last) say(last[0], last[1]); }, forget() { last = null; },
-    hold(v) { if (!now) return; held = v; if (v) Voice.pause(); else Voice.resume(); O.changed(); },
+    init(o) {
+      O = o; const mine = (e) => { moved = performance.now(); if (e.type === 'keydown' || e.target.closest && e.target.closest('.scroll')) own = true; }; addEventListener('wheel', mine, { passive: true }); addEventListener('touchmove', mine, { passive: true });
+      addEventListener('keydown', (e) => { if (/^(Page|Arrow)(Up|Down)$|^(Home|End| )$/.test(e.key) && e.target.matches && !e.target.matches('input, textarea') && !(e.key === ' ' && e.target.matches('button, a, summary'))) mine(e); }, { passive: true }); addEventListener('pointerdown', (e) => { if (e.target.matches && e.target.matches('.scroll')) mine(e); }, { passive: true }); // the last one is the scroll bar
+    },
+    say, stop, mark, again() { blocked = false; if (last) say(last[0], last[1]); }, forget() { last = null; }, alone() { own = true; moved = performance.now(); },
+    hold(v, quiet) { if (!now) return; held = v; if (v) Voice.pause(); else { if (!quiet) own = false; Voice.resume(); } O.changed(); }, // quiet: only the note of a word was closed
     get busy() { return !!now; }, get held() { return held; }, get blocked() { return blocked; }, set blocked(v) { blocked = v; }, get last() { return !!last; }
   };
 })();

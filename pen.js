@@ -3,8 +3,8 @@
    the color's own deeper shade, shell gold with the pen drawn over it, and no cast shadows at all. */
 /* Whether the pictures may move. What the reader has chosen with the button at the top counts more than the setting of the device. */
 const Calm = (() => {
-  const q = matchMedia('(prefers-reduced-motion: reduce)'), heard = []; let own = null; try { const s = JSON.parse(localStorage.getItem('seven-labors-of-peace')); if (s && (s.calm === 0 || s.calm === 1)) own = s.calm; } catch { /* nothing kept */ }
-  const api = { get matches() { return own === null ? q.matches : !!own; }, get own() { return own; }, set(v) { own = v ? 1 : 0; tell(); }, listen(f) { heard.push(f); } }, tell = () => { document.documentElement.classList.toggle('calm', api.matches); heard.forEach((f) => f(api.matches)); };
+  const q = matchMedia('(prefers-reduced-motion: reduce)'), heard = []; let own = null; try { const c = localStorage.getItem('simorgh-calm'), s = JSON.parse(localStorage.getItem('seven-labors-of-peace')); if (/^[01]$/.test(c)) own = +c; /* the newest choice, made in the game or in the preview */ else if (s && (s.calm === 0 || s.calm === 1)) own = s.calm; /* kept by an older version */ } catch { /* nothing kept */ }
+  const api = { get matches() { return own === null ? q.matches : !!own; }, get own() { return own; }, set(v) { own = v ? 1 : 0; try { localStorage.setItem('simorgh-calm', own); } catch { /* only for this visit */ } tell(); }, listen(f) { heard.push(f); } }, tell = () => { document.documentElement.classList.toggle('calm', api.matches); heard.forEach((f) => f(api.matches)); };
   if (q.addEventListener) q.addEventListener('change', () => { if (own === null) tell(); }); document.documentElement.classList.toggle('calm', api.matches); return api;
 })();
 const Pen = (() => {

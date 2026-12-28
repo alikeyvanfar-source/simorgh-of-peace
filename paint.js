@@ -86,9 +86,9 @@ const Paint = (() => {
 #####...............#.#...#.#.#`,
     ashti: `
 .................#####
-..........#...........
+......................
 ..........#........#..
-....................#.
+...................#..
 .....#.#.#.#.......#..
 ...................#..
 ......#..#.#.#.....#..
@@ -226,25 +226,33 @@ const Paint = (() => {
     const q = dpr * (vw < 900 ? .75 : 1); for (const l of LINES) { l.ink = strip(l, q); l.w = l.ink.w; l.h = l.ink.h; l.fine = null; }
   }
   const sx = (x) => (x - cam.x) * cam.z + focus.x, sy = (y) => (y - cam.y) * cam.z + focus.y, wx = (p) => (p - focus.x) / cam.z + cam.x;
-  const focus = { x: 0, y: 0 }, focusGoal = { x: 0, y: 0 };
+  const focus = { x: 0, y: 0 }, focusGoal = { x: 0, y: 0 }; let floor = 1e9; // where the tiles of the page below begin
 
   /* what is in color: finished neighbors are joined, so no seam shows between them */
-  function strips() {
-    const out = [];
+  function strips() { // [from, to, the wavy edge on its left, on its right, 1: color goes on to the left, 1: to the right]. Where color goes on there is no gold line
+    const out = [], lap = 60, on = (n, v) => n >= 0 && n < 7 && (v ? built[n] >= 1 : built[n] > 0) ? 1 : 0;
     for (let i = 0; i < 7; i++) {
       if (built[i] <= 0) continue;
-      if (built[i] < 1) { const a = Math.max(-60, bound(i)), b = Math.min(W + 60, bound(i + 1)), c = X0 + (i + .5) * BAY, e = ease(built[i]); out.push([c + (a - c) * e, c + (b - c) * e, i, i + 1]); continue; }
-      const l = out[out.length - 1]; if (l && l[3] === i && built[i - 1] >= 1) { l[1] = bound(i + 1); l[3] = i + 1; } else out.push([bound(i), bound(i + 1), i, i + 1]);
+      if (built[i] < 1) { // the color comes over from the arches that stand beside it; if there is none, it spreads from the middle of the new one
+        const a = Math.max(-60, bound(i)), b = Math.min(W + 60, bound(i + 1)), c = X0 + (i + .5) * BAY, e = ease(built[i]), l = on(i - 1, 1), r = on(i + 1, 1);
+        if (l && r) out.push([a - lap, a + (c + lap / 2 - a) * e, i, i + 1, 1, 0], [b + (c - lap / 2 - b) * e, b + lap, i, i + 1, 0, 1]); else if (l) out.push([a - lap, a + (b - a) * e, i, i + 1, 1, 0]); else if (r) out.push([b + (a - b) * e, b + lap, i, i + 1, 0, 1]); else out.push([c + (a - c) * e, c + (b - c) * e, i, i + 1, 0, 0]); continue;
+      }
+      const l = out[out.length - 1]; if (l && l[3] === i && on(i - 1, 1)) { l[1] = bound(i + 1); l[3] = i + 1; l[5] = on(i + 1); } else out.push([bound(i), bound(i + 1), i, i + 1, on(i - 1), on(i + 1)]);
     }
     return out;
   }
   let lit = [0, 0], litTo = [0, 0]; // the two banks can have their colors back before the bridge has
   const hold = (y) => { const t = (a, b) => { const v = Math.min(1, Math.max(0, (y - a) / (b - a))); return v * v * (3 - 2 * v); }; return t(T - 70, T - 14) * (1 - t(1308, 1370)); }; // 1 where the bridge stands
-  const side = (x, i, d = 0) => edge[i].map((v, k) => { const h = d ? hold(ey(k)) : 0; return [sx(x + v * (1 - h) - d * (13 + v * .25) * h), sy(ey(k))]; }); // d: on which side of it the paper lies; along the bridge the seam hides behind the last pier that stands
+  const side = (x, i, d = 0) => d ? round(line0(x, i, d), x, d) : line0(x, i, 0), UNDER = [[1299, 8], [1303, 41], [1309, 47], [1322, 48], [1336, 46], [1351, 36]];
+  function round(L, x, d) { // round the foot of the last pier that stands: the seam runs behind the stone and comes out below it, so that its whole width stands in colored water. UNDER: y, and how far from the middle of the pier
+    const m = Math.round((x - X0) / BAY), n = Math.max(0, 1 - Math.abs(x - X0 - m * BAY) / 24), k = L.findIndex(([, y]) => y > sy(1296)); if (m < 1 || m > 6 || n <= 0 || k < 1) return L; const a = L[k - 1], b = L[k], M = UNDER.map(([y, o]) => { const Y = sy(y), t = Math.min(1, Math.max(0, (Y - a[1]) / (b[1] - a[1]))), q = a[0] + (b[0] - a[0]) * t; return [q + (sx(X0 + m * BAY + d * o) - q) * n, Y]; }); return [...L.slice(0, k), ...M, ...L.slice(k + 1)];
+  }
+  const line0 = (x, i, d) => edge[i].map((v, k) => { const h = d ? hold(ey(k)) : 0; return [sx(x + v * (1 - h) - d * (13 + v * .25) * h), sy(ey(k))]; }); // d: on which side of it the paper lies; along the bridge the seam hides behind the last pier that stands
   const bankX = (k) => { const far = k ? W + 60 : -60; return far + ((k ? X0 + 7 * BAY - 132 : X0 + 132) - far) * ease(lit[k]); };
   function region(a, b) { const p = new Path2D(); for (const [x, y] of a) p.lineTo(x, y); p.lineTo(a[a.length - 1][0], vh + 10); p.lineTo(b[b.length - 1][0], vh + 10); for (let k = b.length - 1; k >= 0; k--) p.lineTo(...b[k]); p.closePath(); return p; } // all parts run the same way round, or they would cancel each other where they meet
   const bankPath = (k) => { const L = side(bankX(k), k ? 7 : 0), far = L.map(([, y]) => [k ? vw + 12 : -12, y]); return k ? region(L, far) : region(far, L); }, stripPath = ([a, b, ea, eb]) => region(side(a, ea, -1), side(b, eb, 1));
-  function seam(g, x, i, d) { // where color meets paper: one gold line
+  function seam(g, x, i, d, o) { // where color meets paper: one gold line. o: the color that comes from the other side; where it has arrived there is no line any more
+    if (o) { const q = stripPath(o); q.rect(-10, -10, vw + 20, vh + 20); g.save(); g.clip(q, 'evenodd'); seam(g, x, i, d); g.restore(); return; }
     const p = new Path2D(); let l = null; for (const q of side(x, i, d)) { if (l) p.quadraticCurveTo(l[0], l[1], (l[0] + q[0]) / 2, (l[1] + q[1]) / 2); else p.moveTo(...q); l = q; } g.strokeStyle = 'rgba(70,40,20,.55)'; g.lineWidth = 3.4; g.stroke(p); g.strokeStyle = '#cda246'; g.lineWidth = 2; g.stroke(p);
   }
   const windowD = (x, w, top, foot) => { const l = x - w / 2, r = x + w / 2, s = top + w * .66; return `M${l} ${foot} L${l} ${s} C${l} ${s - w * .36} ${l + w * .24} ${top + w * .17} ${x} ${top} C${r - w * .24} ${top + w * .17} ${r} ${s - w * .36} ${r} ${s} L${r} ${foot}`; }; // the pointed window of light on the title page
@@ -258,9 +266,9 @@ const Paint = (() => {
   /* The water gate and the season. The two big paintings show the gate shut, the ditches dry and the summer; what is different at other times lies over them as transparent pieces (baked by bakeover.py).
      water: the gate is up and the ditches run; drought: August without water, before the war; spring: the last crossing; locks: the two padlocks of the fifth arch. Name of the file, then x, y, width and height in world units */
   const OVER = {
-    water: ['world-water', 0, 1000, 1125.38, 302.31],
-    waterNear: ['world-water-near', 1.03, 1001.03, 1123.59, 300.51],
-    drought: ['world-drought', 0, 796.92, 1302.31, 577.69],
+    water: ['world-water', 0, 796.92, 1126.92, 507.69],
+    waterNear: ['world-water-near', 1.03, 797.44, 1125.13, 506.15],
+    drought: ['world-drought', 0, 864.62, 1302.31, 510],
     spring: ['world-spring', 0, 796.92, 2600, 533.85],
     locks: ['world-locks', 1052.82, 1197.44, 94.36, 29.74],
     foot: ['world-foot', 1144.1, 1254.36, 314.36, 66.67],
@@ -313,7 +321,7 @@ const Paint = (() => {
   const HOST = [[1254, 0], [1196, 1], [1136, 2], [1078, 3], [1012, 4], [1346, 5], [1404, 6], [1462, 7], [1526, 8], [1588, 9]], MAN = [120, 128, 52, 118]; let host = null; // MAN: the cell of one fighter: w, h, and where he stands in it
   function fighters() {
     if (host) return host; const k = Math.min(3, Math.max(1.4, baseZoom() * dpr * 1.8)), c = sheet(MAN[0] * 10 * k, MAN[1] * 2 * k), g = c.getContext('2d'), I = Folk.ITEMS, as = (id, hatc, robe) => Object.assign({}, Cast[id], { hat: 'cap', hatc, robe }), G = '#2f8a5e', V = '#b8322c';
-    if (!I.pike) { I.pike = { back: 1, draw(g, t, a) { g.save(); g.rotate(1.3); g.scale(1.9, 1.08); I.lance.draw(g, t, a); g.restore(); } }; I.blade = { back: 1, draw(g, t, a) { g.save(); g.scale(1.5, 1.5); I.sword.draw(g, t, a); g.restore(); } }; } // a lance held level, and a sword that can be seen from afar
+    if (!I.pike) { I.pike = { back: 1, draw(g, t, a) { g.save(); g.rotate(.5); g.scale(1.9, 1.02); g.beginPath(); g.rect(-60, -320, 120, 364); g.clip(); I.lance.draw(g, t, a); g.restore(); } }; I.blade = { back: 1, draw(g, t, a) { g.save(); g.scale(1.5, 1.5); I.sword.draw(g, t, a); g.restore(); } }; } // a lance carried upright behind the men in front, its end at the hip, and a sword that can be seen from afar
     const men = [as('orchman', G, '#8fb68c'), as('farmer', G, '#6f9f94'), as('herder', G, '#b3b57e'), as('orchman', G, '#a9c4a0'), as('farmer', G, '#8296a8'), as('kilnman', V, '#c56a34'), as('herder', V, '#b5533a'), as('farmer', V, '#c98a4a'), as('kilnman', V, '#a9543a'), as('herder', V, '#9a5a4a')];
     const A = [{ near: [82, -34, 1, 'fist'], holdN: 'blade', far: [84, 46, 1, 'fist'], holdF: 'shield', lean: .05 }, { near: [98, 12, 1, 'fist'], holdN: 'blade', far: [66, 40, 1, 'fist'], holdF: 'shield', lean: .15 }], B = [{ near: [34, 62, 1, 'fist'], holdN: 'pike', far: [84, 26, 1, 'fist'], holdF: 'shield', lean: .06 }, { near: [66, 50, 1, 'fist'], holdN: 'pike', far: [92, 20, 1, 'fist'], holdF: 'shield', lean: .16 }], M = [A, B, A, B, B, A, B, B, A, B];
     g.scale(k, k); men.forEach((L, i) => { for (const n of [0, 1]) { g.save(); g.beginPath(); g.rect(i * MAN[0], n * MAN[1], MAN[0], MAN[1]); g.clip(); Folk.draw(g, L, Object.assign({ x: i * MAN[0] + MAN[2], y: n * MAN[1] + MAN[3], s: .225, mood: 'angry', walk: 1, step: n ? .14 : .06 }, M[i][n]), 0); g.restore(); } }); return host = c;
@@ -363,7 +371,7 @@ const Paint = (() => {
     const shift = sway ? Math.sin((now - sway.t) / 55) * 5 * Math.max(0, 1 - (now - sway.t) / 700) : 0;
     if (!all) { page(g, z, 'ink'); for (let n = 0; n < 6; n++) if (!(built[n] > 0) && !(built[n + 1] > 0) && !(job && (job.i === n || job.i === n + 1))) stump(g, z, n); }
     if (any) { g.save(); if (!all) g.clip(clip); page(g, z, 'color'); if (all && signed > 0) crest(g, z); if (all) for (const p of walkers) walker(g, z, p); else if (win) for (const p of PASSERS) if (Math.abs(sx(p.x) - hero.x) < hero.w) walker(g, z, p); g.restore(); }
-    if (!all && !win) { for (const [a, b, ea, eb] of list) { if (a > 0 && !(ea === 0 && lit[0] > .5)) seam(g, a, ea, -1); if (b < W && !(eb === 7 && lit[1] > .5)) seam(g, b, eb, 1); } for (const k of [0, 1]) if (lit[k] > .01 && !(built[k ? 6 : 0] > .5)) seam(g, bankX(k), k ? 7 : 0); }
+    if (!all && !win) { for (const [n, [a, b, ea, eb, l, r]] of list.entries()) { if (!l && a > 0 && !(ea === 0 && lit[0] > .5)) seam(g, a, ea, -1, list[n - 1]); if (!r && b < W && !(eb === 7 && lit[1] > .5)) seam(g, b, eb, 1, list[n + 1]); } for (const k of [0, 1]) if (lit[k] > .01 && !(built[k ? 6 : 0] > .5)) seam(g, bankX(k), k ? 7 : 0); }
     if (win) { g.save(); g.clip(win); for (let i = 0; i < 7; i++) if (sx(X0 + (i + 1) * BAY) > span[0] && sx(X0 + i * BAY) < span[1]) g.drawImage(BAYS[i].full, sx(X0 + i * BAY), sy(T), BAY * z + .6, BAYP * z); for (let i = 0; i < 8; i++) pierAt(g, z, i, 0, 1); g.restore(); }
     for (let i = 0; i < 7; i++) {
       const x = X0 + i * BAY, b = BAYS[i]; if (sx(x + BAY) < -20 || sx(x) > vw + 20) continue;
@@ -407,12 +415,14 @@ const Paint = (() => {
 
   function river(g, z, clip, all, any, span) { // the verses: brown ink on paper, silver on the water
     const p = new Path2D(), top = sy(WATER); g.save(); // the shore of both banks
-    p.moveTo(-10, sy(1342)); p.lineTo(sx(0), sy(1342)); p.bezierCurveTo(sx(200), sy(1340), sx(470), sy(1322), sx(566), sy(1300)); p.quadraticCurveTo(sx(596), sy(1290), sx(600), top); p.lineTo(sx(2000), top); p.quadraticCurveTo(sx(2004), sy(1290), sx(2034), sy(1300)); p.bezierCurveTo(sx(2130), sy(1322), sx(2400), sy(1340), sx(W), sy(1342)); p.lineTo(vw + 10, sy(1342)); p.lineTo(vw + 10, vh + 10); p.lineTo(-10, vh + 10); p.closePath(); g.clip(p); const out = feetOut(z);
-    if (!all) lines(g, z, 'brown', 0, vw, out); if (any) { if (!all) { g.clip(clip); g.save(); g.clip(out, 'evenodd'); page2(g, z); g.restore(); } lines(g, z, 'silver', all ? 0 : Math.max(0, span[0]), all ? vw : Math.min(vw, span[1]), out); } g.restore();
+    p.moveTo(-10, sy(1342)); p.lineTo(sx(0), sy(1342)); p.bezierCurveTo(sx(200), sy(1340), sx(470), sy(1322), sx(566), sy(1300)); p.quadraticCurveTo(sx(596), sy(1290), sx(600), top); p.lineTo(sx(2000), top); p.quadraticCurveTo(sx(2004), sy(1290), sx(2034), sy(1300)); p.bezierCurveTo(sx(2130), sy(1322), sx(2400), sy(1340), sx(W), sy(1342)); p.lineTo(vw + 10, sy(1342)); p.lineTo(vw + 10, vh + 10); p.lineTo(-10, vh + 10); p.closePath(); g.clip(p); const out = feetOut(z); for (const l of LINES) { const to = l.h && (l.y - goal.y) * goal.z + focusGoal.y + l.h * goal.z / baseZoom() * .08 > floor ? 0 : 1; l.a = still || l.a === undefined ? to : to > l.a ? Math.min(1, l.a + .07) : Math.max(0, l.a - .07); } // a line that the tiles of a page would cut through its letters is left out; the waves stay
+    if (!all) lines(g, z, 'brown', 0, vw, out); if (any) { if (!all) { g.clip(clip); g.save(); out(g); page2(g, z); g.restore(); } lines(g, z, 'silver', all ? 0 : Math.max(0, span[0]), all ? vw : Math.min(vw, span[1]), out); } g.restore();
   }
-  function feetOut(z) { // everything but the feet of the piers, the towers and the two landings
+  const SHORE = [[1000, 1230], [1004, 1262], [1014, 1280], [1035, 1295], [1070, 1303], [1108, 1310], [1141, 1314], [1174, 1318], [1212, 1320], [1237, 1315], [1260, 1311], [1292, 1307], [1320, 1309], [1348, 1311], [1372, 1319], [1405, 1322], [1434, 1316], [1458, 1313], [1482, 1307], [1504, 1300], [1520, 1295], [1544, 1284], [1574, 1268], [1598, 1250], [1600, 1230]]; // the island with the row of stones before it and round the feet of its two piers
+  function feetOut(z) { // everything but the feet of the piers, the towers, the two landings and the island; gives back what limits a drawing to that
     const p = new Path2D(), cut = (L) => { L.forEach(([x, y], i) => i ? p.lineTo(sx(x), sy(y)) : p.moveTo(sx(x), sy(y))); p.closePath(); }; p.rect(-20, -20, vw + 40, vh + 40); if (!was || was.b > .5) for (let i = 1; i < 7; i++) { const x = X0 + i * BAY; cut([[x - 31, 1250], [x + 31, 1250], [x + 31, 1274], [x + 39, 1306], [x - 39, 1306], [x - 31, 1274]]); }
-    for (const m of [0, 1]) { const f = (L) => cut(m ? L.map(([x, y]) => [W - x, y]) : L); f([[502, 1250], [631, 1250], [631, 1274], [646, 1304], [709, 1304], [709, 1360], [440, 1360], [440, 1304], [502, 1304]]); } return p;
+    for (const m of [0, 1]) { const f = (L) => cut(m ? L.map(([x, y]) => [W - x, y]) : L); f([[502, 1250], [631, 1250], [631, 1274], [646, 1304], [709, 1304], [709, 1360], [440, 1360], [440, 1304], [502, 1304]]); }
+    const q = new Path2D(); q.rect(-20, -20, vw + 40, vh + 40); SHORE.forEach(([x, y], i) => i ? q.lineTo(sx(x), sy(y)) : q.moveTo(sx(x), sy(y))); q.closePath(); return (g) => { g.clip(p, 'evenodd'); g.clip(q, 'evenodd'); };
   }
   const page2 = (g, z) => { const c = pics.color; if (!c) return; const y = sy(WATER), f = (WATER - Y0) / PH; g.save(); g.globalAlpha *= c.a; g.drawImage(c.im, 0, f * c.im.height, c.im.width, (1 - f) * c.im.height, sx(0), y, W * z, (1 - f) * PH * z); g.fillStyle = '#2f3a4b'; g.fillRect(0, sy(Y0 + PH) - 1, vw, vh); g.beginPath(); g.rect(0, y, vw, vh); g.clip(); closer(g, z, 'color'); g.restore(); feet(g, z); }; // the water again, over the brown verses
   function feet(g, z) { // the piers in the water, once more over it
@@ -421,14 +431,14 @@ const Paint = (() => {
   function lines(g, z, name, from, to, out) { // each line in short sheared pieces, so the letters bend like water
     const t = still ? 0 : now / 1000, base = baseZoom(), scale = z / base, step = slow ? 52 : 26;
     for (const l of LINES) {
-      const y = sy(l.y), h = l.h * scale; if (y - h > vh || !l.ink) continue; const low = l.y - l.h / base * .5 < 1362; if (low) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clip(out, 'evenodd'); } // only the first lines run past the feet; the clip is dear, so the others go without it
+      const y = sy(l.y), h = l.h * scale; if (y - h > vh || !l.ink || l.a <= .01) continue; const low = l.y - l.h / base * .5 < 1362, ga = g.globalAlpha; if (low) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); out(g); } g.globalAlpha = ga * l.a; // only the first lines run past the feet; the clip is dear, so the others go without it
       const near = goal.z / base; if (near > 1.45 && scale > 1.2 && !l.fine && l.s < 32) l.fine = strip(l, dpr * Math.min(3, near)); const ink = scale > 1.2 && l.fine || l.ink;
       const off = (t * l.sp + l.ph * 160) % l.w, amp = (2.2 + l.s * .09) * scale, f = (px) => { const w = wx(px); return Math.sin(w * .013 + t * .9 + l.ph) * amp + Math.sin(w * .031 - t * .6) * amp * .35; };
       for (let x = from, d = f(from); x < to;) {
         const s = (((wx(x) * base + off) % l.w) + l.w) % l.w, w = Math.max(.75, Math.min(step, (l.w - s) * scale)), e = f(x + w), k = ink[name].width / l.w;
         g.setTransform(dpr, (e - d) / w * dpr, 0, dpr, x * dpr, (y - h * .55 + d) * dpr); g.drawImage(ink[name], s * k, 0, Math.max(1, w / scale * k), ink[name].height, 0, 0, w + .4, h); x += w; d = e;
       }
-      if (low) g.restore();
+      if (low) g.restore(); g.globalAlpha = ga;
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
@@ -478,7 +488,7 @@ const Paint = (() => {
     resize() { if (ready && size()) wake(); }, repaint() { if (ready) wake(); },
     // free: the part of the screen that no panel covers, in px; view: only this part is seen at all, through the window of the story book
     look(what, free = {}) {
-      size(); const l = free.l || 0, t = free.t || 0, r = free.r || 0, b = free.b || 0; focusGoal.x = l + (vw - l - r) / 2; focusGoal.y = t + (vh - t - b) / 2; const base = baseZoom(), fw = vw - l - r, fh = vh - t - b;
+      size(); const l = free.l || 0, t = free.t || 0, r = free.r || 0, b = free.b || 0; floor = b && !free.view && what !== 'hero' ? vh - b - 8 : 1e9; focusGoal.x = l + (vw - l - r) / 2; focusGoal.y = t + (vh - t - b) / 2; const base = baseZoom(), fw = vw - l - r, fh = vh - t - b;
       const low = (free.view ? fw : vw) / W; if (what === 'hero') Object.assign(goal, { x: 1300, y: 1092, z: base });
       else if (what === 'land') { const k = Math.max(fw / (fw < 620 ? 1900 : 2560), low); Object.assign(goal, { x: 1300, y: Math.min(1060, 1440 - fh / k / 2), z: k }); }
       else if (what === 'both') Object.assign(goal, { x: 1300, y: 1090, z: Math.max(Math.min(fw / (fw < 620 ? 1700 : 2160), fh / 620), low) });

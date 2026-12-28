@@ -25,6 +25,7 @@ The lessons come from this thesis: Mohammad Reza Keyvanfar, “Peace Building Pa
 - [About the game](https://simopeace.org/about/): the seven ways, an introduction to the Shahnameh, the thesis with its abstract, sources, accessibility, privacy, contact
 - [دربارهٔ بازی](https://simopeace.org/about/fa/): the same page in Persian
 - [Front page](https://simopeace.org/): preview, registration, entry for people who have a code
+- [Register in English](https://simopeace.org/#en-register), [ثبت‌نام به فارسی](https://simopeace.org/#fa-register): the form asks for an email address and, if you like, a name
 
 ## Related
 

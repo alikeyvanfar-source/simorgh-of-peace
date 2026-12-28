@@ -85,8 +85,8 @@ a:hover { color: var(--deep); }
 .slim { display: none; }
 
 /* title page: his words, the storyteller, and the painting he is about to tell */
-.title { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: var(--bar) clamp(24px, 5vw, 84px) 24px; color: var(--ink); pointer-events: none; }
-.title::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(238, 228, 202, .97), rgba(238, 228, 202, .9) min(31%, 560px), rgba(238, 228, 202, 0) min(58%, 850px)); }
+.title { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: safe center; gap: 30px; padding: var(--bar) clamp(24px, 5vw, 84px) 24px; color: var(--ink); pointer-events: none; overflow: hidden auto; scroll-padding-top: calc(var(--bar) + 10px); scrollbar-width: thin; scrollbar-color: var(--rim) transparent; }
+.title::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(238, 228, 202, .97), rgba(238, 228, 202, .9) min(31%, 560px), rgba(238, 228, 202, 0) min(58%, 850px)); }
 [dir=rtl] .title::before { transform: scaleX(-1); }
 .title > * { pointer-events: auto; max-width: min(470px, 42vw); }
 .title h1 { position: relative; isolation: isolate; margin: 26px 0 22px; padding: 34px 26px 31px; text-align: center; font-size: clamp(36px, 3.45vw, 48px); line-height: 1.04; color: #fcf4df; background: linear-gradient(#22357f, #22357f) 0 3px / 100% calc(100% - 6px) no-repeat; }
@@ -119,8 +119,8 @@ html[lang=fa] .title .lead { line-height: 1.58; }
 .sheet { position: fixed; z-index: 3; display: flex; flex-direction: column; background: var(--sheet) url("art/paper.webp") 0 0 / 420px; box-shadow: 0 0 0 1px var(--edge), 0 10px 34px rgba(60, 34, 10, .38); }
 .sheet::before { content: ""; flex: none; height: 40px; margin-top: -18px; background: url("art/parapet.webp") center bottom / 24px 40px repeat-x; pointer-events: none; }
 .side::before { height: 22px; margin-top: 0; }
-.scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; --pt: 22px; --pi: 26px; padding: var(--pt) var(--pi) 26px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.scroll > * + * { margin-top: 13px; }
+.scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; --pt: 22px; --pi: 26px; padding: var(--pt) var(--pi) 26px; scrollbar-width: thin; scrollbar-color: var(--rim) transparent; }
+.scroll > * + *, .scroll > [data-h] > p + p { margin-top: 13px; }
 .scroll h1 { font-size: 32px; }
 .scroll h2 { font-size: 22px; margin-top: 22px; }
 .scroll h2 + p { margin-top: 5px; }
@@ -229,6 +229,7 @@ label b { display: block; margin-bottom: 6px; }
 html[lang=fa] .bay b { line-height: 1.35; }
 .bay small { display: block; font-size: 17px; line-height: 1.25; color: var(--ink2); }
 .bay.done small { color: var(--deep); font-weight: 600; }
+.bay.done small::before { content: ""; display: inline-block; width: 13px; height: 10px; margin-inline-end: 5px; background: currentColor; clip-path: polygon(0 52%, 14% 36%, 36% 62%, 86% 0, 100% 16%, 37% 100%); } /* a tick: built */
 .bay.here { background: var(--turq); border-color: var(--turq); color: #fff; }
 .bay.here small { color: #fff; }
 .bay i { position: absolute; top: -13px; inset-inline-end: 8px; padding: 1px 9px 2px; background: var(--sun); color: var(--ink); font-style: normal; font-weight: 600; font-size: 16px; line-height: 1.3; white-space: nowrap; }
@@ -444,7 +445,7 @@ dialog .x svg { display: block; width: 24px; height: 24px; fill: none; stroke: c
   .plan > li.first { box-shadow: -18px 0 #fbedc4, 18px 0 #fbedc4; }
   .quote { font-size: 22px; }
 }
-@media (min-width: 900px) and (max-height: 719px) { /* a low window: smaller type, so that both buttons stay in view */
+@media (min-width: 900px) and (max-height: 719px), (min-width: 900px) and (max-width: 1120px) and (max-height: 819px) { /* a low window: smaller type, so that both buttons stay in view */
   .title { gap: 14px; padding-bottom: 36px; }
   .title .start { gap: 12px; }
   .title h1 { margin: 24px 0 14px; padding-block: 28px 26px; }
@@ -664,5 +665,53 @@ html[lang=fa] .cast p { line-height: 1.45; }
   .foot .seat { display: none; }
   .foot { grid-template-columns: minmax(0, 1fr); }
   .foot .desk { padding-inline: 18px; }
-  .foot:has(.seat) ~ *, #main:has(.seat) ~ #guide { visibility: hidden; }
+  #main:has(.seat) ~ #guide { visibility: hidden; }
 }
+/* small and low windows, also a page enlarged two to four times: every button stays in reach */
+@media (min-width: 900px) and (max-height: 819px) { .title { padding-block: 12px 14px; } }
+@media (min-width: 900px) and (max-height: 500px) { .title .seat { display: none; } }
+@media (min-width: 900px) { .title .credit { color: var(--ink); background: rgba(238, 228, 202, .4); box-shadow: 0 0 6px 4px rgba(238, 228, 202, .4); } } /* readable where the words reach the painted bridge */
+@media (min-width: 1000px) and (max-width: 1120px) { .title .picks { gap: 12px; } .title .picks .tongues button { min-width: 92px; padding-inline: 8px; } .title .picks .who button { padding-inline: 4px 8px; } }
+@media (max-width: 899px) { html[lang=en] #main:has(.title) ~ #guide svg { bottom: 52px; } .load .foot { order: 1; } }
+@media (max-width: 559px) and (min-height: 461px) {
+  .base .desk { overflow-y: auto; max-height: 38dvh; justify-content: safe center; scrollbar-width: thin; scrollbar-color: var(--rim) transparent; }
+  .base .keys:has(.main) { position: sticky; bottom: calc(-10px - env(safe-area-inset-bottom)); margin-block: -5px; padding-block: 5px; background: var(--sheet) url("art/paper.webp") 0 0 / 420px; }
+}
+@media (max-height: 300px) { .sheet::before { display: none; } .scroll { min-height: 40px; } }
+#top .brand { min-width: 0; white-space: normal; text-align: start; }
+#top:not(.bare) button:not(.brand) { flex: none; }
+@media (max-width: 379px) { #top:not(.bare) { padding-inline: 4px; } #top .brand { padding-inline: 8px 4px; } }
+@media (max-width: 339px) { #top .brand { font-size: 18px; } }
+
+/* a cross or a tick says without color which answers have been tried */
+.mark.miss { stroke: #8e2110; }
+.bay > .mark { margin-inline-start: auto; }
+@media (min-width: 900px) {
+  .bays.set .bay > .mark { position: absolute; top: -13px; left: calc(50% - 9px); width: 18px; height: 18px; margin: 0; padding: 3px; border: 1px solid #b9704f; border-radius: 50%; background: var(--rose); }
+  .bays.set .bay.yes > .mark { border-color: var(--turq); background: var(--mint); }
+}
+.scroll > .unseen:first-child + *, .scroll > .unseen:first-child + .unseen + * { margin-top: 0; }
+textarea::placeholder, input::placeholder { color: var(--ink2); opacity: 1; }
+.parts { position: relative; }
+.parts button:focus-visible::after { content: attr(title); position: absolute; top: 0; inset-inline-end: 0; font-size: 19px; color: var(--ink); } /* with the keyboard: the name of the picture that the next press opens */
+
+@media (forced-colors: active) { /* the contrast themes of Windows: what is chosen, done or tried keeps a sign of its own */
+  html, body, .sheet, .both, #tale, #tale .band.over { background-image: none !important; }
+  .tri input:checked + span, .tongues [aria-pressed=true], .bay.here, .bay.here small { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .path .done i, #tale .ways .done, .meter .on, .bay.done small::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+  .path .on i, #tale .ways .on, .parts [aria-current] i { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .meter i { border: 1px solid CanvasText; }
+  .opt.no, .bay.no { border: 2px dashed; } .opt.yes, .bay.yes { border-width: 3px; }
+  .mark, .mark.miss { stroke: CanvasText; } .bays.set .bay > .mark, .bays.set .bay.yes > .mark { background: Canvas; border-color: CanvasText; }
+  .main { clip-path: none; border: 2px solid; } .main::before, .main::after { content: none; }
+  dialog { border: 2px solid; }
+  .more > .foot::after { forced-color-adjust: none; }
+  .tri input:checked:focus-visible + span, .bay.here:focus-visible { outline-color: CanvasText; } .tongues [aria-pressed=true]:focus-visible { outline-color: HighlightText; }
+}
+/* the council: where the two buttons and the answer would leave no room for the people, they scroll along */
+.both.loose { position: static; box-shadow: none; }
+/* only the figure of the storyteller, his button and his name can be tapped, not the empty corners beside him: there a link lies */
+@media (min-width: 900px) and (max-width: 1120px) { #main:has(.title) ~ #guide { clip-path: polygon(46px 0, 154px 0, 154px 200px, 212px 200px, 212px 362px, -12px 362px, -12px 200px, 46px 200px); } }
+/* small phones with widened letters: his words take at most a third of the page and scroll in themselves */
+@media (max-width: 559px) and (min-height: 461px) { .side .desk:not(:has(.keys)) { overflow-y: auto; max-height: 30dvh; justify-content: safe center; scrollbar-width: thin; scrollbar-color: var(--rim) transparent; } }
+@media (max-width: 899px) and (max-height: 460px) { #stage .on-petal { display: none; } } /* too small to read on a phone held sideways */

@@ -76,4 +76,13 @@ html[lang=fa] #tale .card h1 { line-height: 1.3; }
   #tale .line { min-height: 2.5em; padding-inline-start: 0; font-size: 20px; }
   #tale .ways { display: none; }
 }
+@media (max-height: 420px) and (max-width: 719px) { /* a page enlarged three or four times: the text takes the room it needs, and one can scroll */
+  #tale { grid-template-rows: minmax(0, 1fr) max-content; overflow-y: auto; }
+  #tale .band, [dir=rtl] #tale .band { grid-template-rows: max-content max-content; align-content: start; }
+  #tale .more button { grid-row: 1; white-space: nowrap; }
+}
+@media (max-height: 300px) { #tale .tag { display: none; } }
 html.calm #tale, html.calm #tale * { animation: none !important; transition: none !important; }
+/* turned phones and tablets: a long verse that reaches up over the picture lies on a sheet of its own */
+#tale:not(.small, .spread) .band.over { background: none; box-shadow: none; }
+#tale:not(.small, .spread) .band.over .line { margin-inline: -10px; padding: 3px 10px 5px; background: #ead9b2 url("art/paper.webp") 0 0 / 420px; box-shadow: 0 0 0 1px #b08a3c; }
